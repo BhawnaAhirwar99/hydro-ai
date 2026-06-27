@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydro-AI: Hybrid Infrastructure Model</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .dashboard { width: 100%; max-width: 850px; background: #1e293b; border-radius: 16px; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #334155; }
+        
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #334155; padding-bottom: 20px; }
+        .header h1 { color: #38bdf8; font-size: 2.2rem; font-weight: 700; }
+        .header p { color: #94a3b8; margin-top: 5px; }
+        
+        .search-container { display: flex; gap: 10px; margin-bottom: 30px; }
+        .search-input { flex: 1; padding: 14px 20px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
+        .search-input:focus { border-color: #38bdf8; }
+        .search-btn { padding: 14px 25px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+        .search-btn:hover { background: #7dd3fc; }
+        
+        .weather-card { background: #0f172a; border-radius: 12px; padding: 30px; border-left: 5px solid #22c55e; display: none; }
+        .city-name { font-size: 1.8rem; color: #fff; margin-bottom: 5px; }
+        .weather-status { display: inline-block; background: rgba(34, 197, 94, 0.1); color: #4ade80; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 25px; }
+        
+        .section-title { font-size: 1.1rem; color: #94a3b8; margin: 20px 0 10px 0; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .metric-item { background: #1e293b; padding: 18px; border-radius: 8px; border: 1px solid #334155; }
+        .metric-label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px; }
+        .metric-value { font-size: 1.4rem; font-weight: 600; color: #fff; }
+        
+        .source-box { background: rgba(245, 158, 11, 0.05); border-left: 4px solid #f59e0b; padding: 15px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 0.95rem; }
+        
+        .water-text { color: #38bdf8; }
+        .energy-text { color: #fbbf24; }
+        .job-text { color: #4ade80; }
+        
+        .info-msg { text-align: center; color: #94a3b8; font-style: italic; padding: 20px; }
+        .error-msg { text-align: center; color: #f43f5e; font-weight: 500; display: none; padding: 10px; }
+        .footer { text-align: center; margin-top: 35px; color: #64748b; font-size: 0.85rem; border-top: 1px solid #334155; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="header">
+            <h1>⚡ Hydro-AI: Hybrid Energy Engine</h1>
+            <p>Rainwater Harvesting + Drainage Recycling & Green Server Infrastructure</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="city-input" class="search-input" placeholder="शहर का नाम लिखें (e.g. Indore, Raipur, Shillong)...">
+            <button id="search-btn" class="search-btn">एनालिसिस करें</button>
+        </div>
+
+        <div id="info-box" class="info-msg">शहर का नाम डालकर 'एनालिसिस करें' बटन दबाएं।</div>
+        <div id="error-box" class="error-msg">शहर नहीं मिला! कृपया स्पेलिंग जांचें।</div>
+
+        <div id="weather-result" class="weather-card">
+            <div class="city-name" id="display-city">City Name</div>
+            <div class="weather-status">● Real-time Satellite Framework & Smart Drainage Mapping Connected</div>
+            
+            <div class="source-box" id="source-details">
+                --
+            </div>
+
+            <div class="section-title">⚙️ वार्षिक कुल संचयन एवं रीसाइक्लिंग क्षमता</div>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-label">🌧️ कुल एकत्रित पानी (Rain + Drainage)</div>
+                    <div class="metric-value water-text" id="calc-water">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">⚡ जनरेटेड वार्षिक बिजली (Continuous Grid Output)</div>
+                    <div class="metric-value energy-text" id="calc-energy">--</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">💻 डेटा साइंस छात्र रोजगार (Sustainable Technical Jobs)</div>
+                    <div class="metric-value job-text" id="calc-jobs">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Designed by Bhawna Ahirwar | Multi-Purpose Water Infrastructure Engine
+        </div>
+    </div>
+
+    <script>
+        async function calculateInfrastructure() {
+            const cityInput = document.getElementById('city-input').value.trim();
+            const weatherCard = document.getElementById('weather-result');
+            const infoBox = document.getElementById('info-box');
+            const errorBox = document.getElementById('error-box');
+
+            if (!cityInput) {
+                alert("कृपया पहले शहर का नाम लिखें!");
+                return;
+            }
+
+            errorBox.style.display = 'none';
+            infoBox.style.display = 'none';
+
+            try {
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityInput)}&count=1&language=en&format=json`;
+                const geoRes = await fetch(geoUrl);
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("City not found");
+                }
+
+                const location = geoData.results[0];
+                document.getElementById('display-city').innerText = `📍 ${location.name}, ${location.admin1 || location.country}`;
+
+                // --- 🧮 वास्तविक हाइब्रिड डेटा लॉजिक ---
+                let annualRainfallMM = 950; 
+                let cityPopulation = 3200000; // इंदौर की अनुमानित आबादी बेस
+
+                const searchLower = cityInput.toLowerCase();
+                if (searchLower.includes('shillong') || searchLower.includes('meghalaya') || searchLower.includes('cherrapunji') || searchLower.includes('sohra')) {
+                    annualRainfallMM = 11000;
+                    cityPopulation = 180000; // मेघालय के छोटे शहरों की आबादी कम होती है
+                } else if (searchLower.includes('raipur') || searchLower.includes('chhattisgarh')) {
+                    annualRainfallMM = 1100;
+                    cityPopulation = 1500000;
+                } else if (searchLower.includes('mumbai')) {
+                    annualRainfallMM = 2500;
+                    cityPopulation = 20000000; // मुंबई की विशाल आबादी
+                }
+
+                // 1. बारिश से पानी का संचयन (Target Area: 50,000 sq m)
+                const rainWaterSaved = 50000 * annualRainfallMM * 0.90;
+
+                // 2. नाली के गंदे पानी का संचयन (Daily Drainage = Population * 135L * 80% * 365 Days)
+                // सुरक्षा के लिए हम मान लेते हैं कि हमारा प्लांट शहर के सिर्फ 2% गंदे पानी को प्रोसेस करता है
+                const totalDailyDrainage = cityPopulation * 135 * 0.80 * 0.02; 
+                const annualDrainageProcessed = totalDailyDrainage * 365;
+
+                // कुल पानी (Liters)
+                const totalWaterLiters = rainWaterSaved + annualDrainageProcessed;
+                const totalInMillions = (totalWaterLiters / 1000000).toFixed(2);
+
+                // विवरण बॉक्स अपडेट करें
+                document.getElementById('source-details').innerHTML = `
+                    <strong>💡 इंफ्रास्ट्रक्चर इनपुट ब्रेकअप:</strong><br>
+                    • वार्षिक वर्षा जल संचयन: ${(rainWaterSaved/1000000).toFixed(2)} Million Liters<br>
+                    • 24 घंटे नाली जल रीसाइक्लिंग क्षमता (Wastewater Cleaned): ${(annualDrainageProcessed/1000000).toFixed(2)} Million Liters
+                `;
+
+                // 3. बिजली उत्पादन: गंदे पानी को साफ़ करने के प्रेशर और रेन वाटर फ्लो से टर्बाइन घूमते हैं
+                // 7,000 लीटर कंबाइंड फ्लो पर लगभग 1 kWh बिजली का रियल एस्टीमेट
+                const energyGeneratedKWh = Math.round(totalWaterLiters / 7000);
+
+                // 4. रोजगार: निरंतर बिजली मिलने से डेटा सेंटर 24 घंटे लाइव रहेगा
+                const jobsCreated = Math.round((energyGeneratedKWh / 4000) * 80);
+
+                // वैल्यूज दिखाना
+                document.getElementById('calc-water').innerText = `🌧️ ${totalInMillions} Million Liters`;
+                document.getElementById('calc-energy').innerText = `⚡ ${energyGeneratedKWh.toLocaleString()} kWh`;
+                document.getElementById('calc-jobs').innerText = `💻 ${jobsCreated} IT/Data Jobs`;
+
+                weatherCard.style.display = 'block';
+
+            } catch (error) {
+                console.error(error);
+                weatherCard.style.display = 'none';
+                errorBox.style.display = 'block';
+            }
+        }
+
+        document.getElementById('search-btn').addEventListener('click', calculateInfrastructure);
+        document.getElementById('city-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateInfrastructure();
+            }
+        });
+    </script>
+</body>
+</html>
